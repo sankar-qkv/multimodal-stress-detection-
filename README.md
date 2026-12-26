@@ -323,4 +323,4 @@ This research was funded by Vellore Institute of Technology, Chennai. It was car
 
 ## License
 
-The paper is open access under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), and the [results data on Zenodo](https://doi.org/10.5281/zenodo.23225849) is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No license has been specified for the code in this repository. WESAD is subject to its own terms.
+The code is released under the [MIT License](LICENSE). The paper is open access under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), and the [results data on Zenodo](https://doi.org/10.5281/zenodo.23225849) is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). WESAD is subject to its own terms.
