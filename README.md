@@ -22,7 +22,7 @@ Wearable stress detectors are usually tested with every sensor working. This pro
 
 ## Results
 
-All values are mean ± standard deviation over 15 Leave-One-Subject-Out (LOSO) folds. Macro-F1 is the primary metric because about 70% of windows are non-stress.
+All values are mean ± sample standard deviation over 15 Leave-One-Subject-Out (LOSO) folds. Macro-F1 is the primary metric because about 70% of windows are non-stress.
 
 ### All sensors available
 
@@ -129,6 +129,10 @@ Windowing gives 2,187 windows, of which 644 (29.4%) are stress. Each is an array
 | **CNN-LSTM** | `(4, 3000)` | Two Conv1d blocks and an LSTM per signal, 256-d embeddings | 521,666 |
 | Transformer | `(4, 3000)` | Patch embedding and two encoder layers per signal, 256-d embeddings | 506,370 |
 
+<p align="center">
+  <img src="results/figures/fig_architecture.png" width="800" alt="Architectures of the CNN and CNN-LSTM, each with one encoder per signal, zeroing of missing embeddings, and a shared classifier">
+</p>
+
 Every deep model has a separate encoder for each signal. The four embeddings are concatenated and classified by a fully connected head.
 
 ### Simulating sensor failure
@@ -167,7 +171,13 @@ logits_no_ecg = model(x, missing_mask=[True, False, False, False])
 ```text
 .
 ├── experiments/
-│   └── train_cnn_loso.py               # Dataset, LOSO splits and training loop
+│   ├── train_cnn_loso.py               # Dataset, LOSO splits and training loop
+│   ├── noise_robustness.py             # Noise and partial signal loss
+│   ├── kaggle_modality_dropout.py      # CNN-LSTM trained with modality dropout (GPU)
+│   ├── kaggle_transformer.py           # Transformer baseline (GPU)
+│   ├── robustness_metric_analysis.py   # Robustness Score and related measures
+│   ├── make_architecture_figure.py     # Architecture figure
+│   └── make_revision_figures.py        # Sensor-dropout figures
 ├── models/
 │   ├── cnn_encoder.py                  # CNN
 │   ├── cnn_lstm_encoder.py             # CNN-LSTM used in the paper
@@ -175,14 +185,14 @@ logits_no_ecg = model(x, missing_mask=[True, False, False, False])
 ├── notebooks/                          # Preprocessing, training and analysis
 ├── results/
 │   ├── figures/
-│   ├── missing_modality/               # Sensor-dropout results and statistics
+│   ├── missing_modality/               # Sensor-dropout and noise results, statistics
+│   ├── modality_dropout/               # Modality-dropout training results
+│   ├── transformer/                    # Transformer results
 │   └── *.csv                           # Per-subject and summary metrics
 └── requirements.txt
 ```
 
-The code and outputs for the noise, modality-dropout and Transformer experiments are in [pull request #1](https://github.com/sankar-qkv/multimodal-stress-detection-/pull/1).
-
-Raw data, processed arrays and model checkpoints are not included. The notebooks create the last two.
+Raw data, processed arrays and model checkpoints are not included. The steps below create the last two.
 
 ## Setup
 
@@ -237,7 +247,7 @@ Run these notebooks in order:
 | 6 | `missing_modality.ipynb` | Sensor-dropout results and statistical tests |
 | 7 | `final_table.ipynb`, `final_results.ipynb` | Summary tables and figures |
 
-Before running steps 5 and 6 in a fresh kernel, add this cell at the top. In step 5, also make sure no later cell imports `cnn_lstm_encoder_optimized`, since that would load the smaller model.
+Before running steps 5 and 6 in a fresh kernel, add this cell at the top:
 
 ```python
 import torch
@@ -247,6 +257,30 @@ device = torch.device("cpu")
 ```
 
 The CNN took about 2 hours and the CNN-LSTM about 75 minutes for all 15 folds on the CPU above.
+
+### Noise, metric analysis and figures
+
+After step 6, run these from the repository root:
+
+```bash
+python -m experiments.noise_robustness
+python -m experiments.robustness_metric_analysis
+python -m experiments.make_architecture_figure
+python -m experiments.make_revision_figures
+```
+
+### Transformer and modality-dropout training
+
+`kaggle_transformer.py` and `kaggle_modality_dropout.py` are written as Kaggle notebooks, where each `# %%` block is one cell. Upload a Kaggle dataset with this layout, attach it, turn on a GPU and run the cells in order:
+
+```text
+├── processed_ds/                          # Output of step 2
+└── baseline/
+    ├── single_dropout_all_subjects.csv    # From results/missing_modality/
+    └── multi_dropout_all_subjects.csv
+```
+
+### Other notebooks
 
 The other notebooks (`initial_eda`, `s2_preprocessing`, `handicraft_feature_extraction`, `cnn_training`, `cnn_lstm_architecture`) record exploration and development, and are not needed to reproduce the results.
 
